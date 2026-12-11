@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI-Elite Hub — Инструменты, Бизнесы, AI-Аналитика</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#06060c; --panel:rgba(20,20,35,0.6); --border:rgba(255,255,255,0.06);
+    --border-hover:rgba(124,58,237,0.5); --text:#f0f0f5; --muted:#8b8b9e;
+    --accent:#7c3aed; --accent-2:#06b6d4; --accent-3:#f59e0b; --radius:16px;
+    --green:#22c55e; --red:#ef4444;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth;scroll-padding-top:130px}
+  body{font-family:'Inter',sans-serif;background-color:var(--bg);color:var(--text);line-height:1.6;overflow-x:hidden;background-image:radial-gradient(circle at 15% 50%,rgba(124,58,237,0.06),transparent 30%),radial-gradient(circle at 85% 30%,rgba(6,182,212,0.06),transparent 30%);background-attachment:fixed}
+  #bg-canvas{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+  h1,h2,h3{font-family:'Manrope',sans-serif;letter-spacing:-0.03em;line-height:1.2}
+  .gradient-text{background:linear-gradient(135deg,var(--accent-2),var(--accent),var(--accent-3));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .container{max-width:1280px;margin:0 auto;padding:0 24px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:14px 28px;border-radius:12px;font-weight:700;font-size:15px;cursor:pointer;border:none;transition:all 0.25s;text-decoration:none;font-family:inherit}
+  .btn-primary{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:white;box-shadow:0 8px 25px -8px var(--accent)}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 35px -8px var(--accent)}
+  .btn-ghost{background:var(--panel);border:1px solid var(--border);color:var(--text);backdrop-filter:blur(10px)}
+  .btn-ghost:hover{background:rgba(255,255,255,0.08);border-color:var(--border-hover)}
+  .btn:disabled{opacity:0.6;cursor:wait;transform:none}
+
+  nav{position:fixed;top:0;left:0;width:100%;z-index:100;background:rgba(6,6,12,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+  .nav-inner{display:flex;justify-content:space-between;align-items:center;height:72px}
+  .logo{font-size:22px;font-weight:800;font-family:'Manrope';display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text)}
+  .logo-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-size:18px;box-shadow:0 0 15px rgba(124,58,237,0.5)}
+
+  .sub-nav{position:fixed;top:72px;left:0;width:100%;z-index:99;background:rgba(10,10,18,0.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);display:flex;justify-content:center;gap:20px;padding:12px 0;overflow-x:auto}
+  .sub-nav a{color:var(--muted);text-decoration:none;font-size:14px;font-weight:600;padding:6px 16px;border-radius:100px;transition:0.2s;white-space:nowrap}
+  .sub-nav a:hover{color:var(--text);background:rgba(255,255,255,0.05)}
+
+  header{padding:180px 0 80px;text-align:center;position:relative}
+  .badge{display:inline-block;padding:8px 18px;border-radius:100px;background:rgba(124,58,237,0.15);border:1px solid rgba(124,58,237,0.3);color:var(--accent-2);font-size:13px;font-weight:700;margin-bottom:24px;letter-spacing:0.5px;text-transform:uppercase}
+  h1{font-size:clamp(40px,6vw,72px);margin-bottom:24px;font-weight:800}
+  .hero-sub{font-size:18px;color:var(--muted);max-width:700px;margin:0 auto 50px}
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;max-width:1000px;margin:0 auto 60px}
+  .stat-box{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:24px 20px;backdrop-filter:blur(10px);transition:0.3s;position:relative;overflow:hidden}
+  .stat-box::before{content:'';position:absolute;top:0;left:0;width:100%;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2));opacity:0;transition:0.3s}
+  .stat-box:hover{transform:translateY(-3px);border-color:rgba(124,58,237,0.3)}
+  .stat-box:hover::before{opacity:1}
+  .stat-num{font-size:36px;font-weight:800;color:var(--text);font-family:'Manrope';text-shadow:0 0 20px rgba(255,255,255,0.1)}
+  .stat-label{font-size:14px;color:var(--muted);margin-top:6px;font-weight:500}
+
+  section{padding:60px 0 100px}
+  .section-head{margin-bottom:40px;display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px}
+  .section-title{font-size:32px;display:flex;align-items:center;gap:12px}
+  .section-sub{color:var(--muted);margin-top:8px;font-size:16px}
+  .search-input-wrap{position:relative;width:320px}
+  .search-input{width:100%;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:14px 20px 14px 44px;color:var(--text);font-family:inherit;font-size:15px;outline:none;transition:0.2s}
+  .search-input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,58,237,0.15)}
+  .search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:16px;pointer-events:none}
+
+  .grid-3{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:24px}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:28px;transition:all 0.3s cubic-bezier(0.4,0,0.2,1);backdrop-filter:blur(10px);cursor:pointer;display:flex;flex-direction:column;position:relative;overflow:hidden}
+  .card::before{content:'';position:absolute;inset:0;border-radius:var(--radius);padding:1px;background:linear-gradient(135deg,rgba(124,58,237,0.5),rgba(6,182,212,0.5));-webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:0.3s;pointer-events:none}
+  .card:hover{transform:translateY(-5px);box-shadow:0 20px 40px -15px rgba(0,0,0,0.5)}
+  .card:hover::before{opacity:1}
+  .card-tag{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent-2);font-weight:800;margin-bottom:14px;display:flex;align-items:center;gap:6px}
+  .card-title{font-size:19px;font-weight:700;margin-bottom:12px;line-height:1.3}
+  .card-desc{font-size:14px;color:var(--muted);flex:1;line-height:1.6}
+  .card-btn{margin-top:24px;padding:12px;text-align:center;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:10px;font-size:14px;font-weight:600;color:var(--text);transition:0.2s}
+  .card:hover .card-btn{background:rgba(124,58,237,0.2);border-color:var(--accent);color:white}
+  .load-more-wrap{text-align:center;margin-top:48px}
+
+  .anim-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:12px;margin-top:20px;padding:20px;background:rgba(0,0,0,0.2);border-radius:var(--radius);border:1px solid var(--border)}
+  .anim-box{aspect-ratio:1;background:rgba(255,255,255,0.02);border:1px solid var(--border);border-radius:10px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;transition:0.3s}
+  .anim-box:hover{background:rgba(124,58,237,0.1);border-color:var(--accent);transform:scale(1.1)}
+  .anim-shape{width:24px;height:24px;background:linear-gradient(135deg,var(--accent),var(--accent-2));border-radius:6px;box-shadow:0 0 15px rgba(124,58,237,0.5)}
+
+  /* ==== AI-АНАЛИТИКА ==== */
+  .strategy-form{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:28px;backdrop-filter:blur(10px);display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-bottom:32px}
+  .form-group{display:flex;flex-direction:column;gap:8px}
+  .form-group label{font-size:13px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px}
+  .form-group input,.form-group select{background:rgba(0,0,0,0.35);border:1px solid var(--border);border-radius:12px;padding:13px 16px;color:var(--text);font-family:inherit;font-size:15px;outline:none;transition:0.2s}
+  .form-group input:focus,.form-group select:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(124,58,237,0.15)}
+  .strategy-form .full{grid-column:1/-1}
+  .strategy-form .actions{grid-column:1/-1;display:flex;gap:12px;flex-wrap:wrap}
+
+  .dashboard{display:none;animation:fadeIn 0.5s ease}
+  .dashboard.active{display:block !important}
+  .dash-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;margin-bottom:24px;padding:20px 24px;border-radius:var(--radius);background:linear-gradient(135deg,rgba(124,58,237,0.15),rgba(6,182,212,0.08));border:1px solid var(--border-hover)}
+  .dash-head h3{font-size:22px;margin:0}
+  .dash-head p{color:var(--muted);font-size:14px;margin-top:4px}
+  .dash-actions{display:flex;gap:10px;flex-wrap:wrap}
+
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  .kpi{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;backdrop-filter:blur(10px)}
+  .kpi-label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;font-weight:700}
+  .kpi-value{font-size:26px;font-weight:800;font-family:'Manrope';margin-top:8px;color:var(--accent-2)}
+  .kpi-sub{font-size:12px;color:var(--muted);margin-top:6px}
+  .kpi.green .kpi-value{color:var(--green)}
+  .kpi.gold .kpi-value{color:var(--accent-3)}
+  .kpi.red .kpi-value{color:var(--red)}
+
+  .chart-card{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin-bottom:24px}
+  .chart-card h4{font-size:16px;margin-bottom:16px;display:flex;align-items:center;gap:10px}
+  .chart-legend{display:flex;gap:18px;font-size:12.5px;color:var(--muted);margin-bottom:10px;flex-wrap:wrap}
+  .chart-legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot-line{width:14px;height:3px;border-radius:2px;display:inline-block}
+  #strat-chart{width:100%;height:260px;display:block}
+
+  .swot-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;margin-bottom:24px}
+  .swot{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;backdrop-filter:blur(10px)}
+  .swot h5{font-size:14px;text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .swot ul{list-style:none;display:flex;flex-direction:column;gap:8px}
+  .swot li{font-size:13.5px;color:var(--muted);padding-left:18px;position:relative;line-height:1.5}
+  .swot li::before{content:'›';position:absolute;left:0;font-weight:800;color:var(--accent-2)}
+  .swot.s{border-top:3px solid var(--green)} .swot.s h5{color:var(--green)}
+  .swot.w{border-top:3px solid var(--red)} .swot.w h5{color:var(--red)}
+  .swot.o{border-top:3px solid var(--accent-2)} .swot.o h5{color:var(--accent-2)}
+  .swot.t{border-top:3px solid var(--accent-3)} .swot.t h5{color:var(--accent-3)}
+
+  .econ-table{width:100%;border-collapse:collapse;background:var(--panel);border-radius:var(--radius);overflow:hidden;margin-bottom:24px}
+  .econ-table th,.econ-table td{padding:14px 18px;text-align:left;font-size:14px;border-bottom:1px solid var(--border)}
+  .econ-table th{background:rgba(124,58,237,0.12);color:var(--accent-2);font-size:12px;text-transform:uppercase;letter-spacing:0.8px}
+  .econ-table tr:last-child td{border-bottom:none}
+  .econ-table td:last-child{text-align:right;font-weight:700;font-family:'Manrope';color:var(--text)}
+  .econ-table tr.good td:last-child{color:var(--green)}
+  .econ-table tr.warn td:last-child{color:var(--accent-3)}
+
+  .roadmap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+  .road{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:20px;position:relative}
+  .road-step{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;font-weight:800;font-size:14px;margin-bottom:12px}
+  .road h5{font-size:14px;margin-bottom:8px}
+  .road p{font-size:12.5px;color:var(--muted);line-height:1.5}
+
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px}
+  .list-card{background:var(--panel);border:1px solid var(--border);border-radius:14px;padding:22px}
+  .list-card h5{font-size:15px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+  .list-card ul{list-style:none;display:flex;flex-direction:column;gap:10px}
+  .list-card li{font-size:13.5px;color:var(--muted);line-height:1.5;padding-left:22px;position:relative}
+  .list-card li::before{content:'✓';position:absolute;left:0;color:var(--green);font-weight:800}
+  .list-card.risks li::before{content:'⚠';color:var(--accent-3)}
+
+  .ai-note{background:linear-gradient(135deg,rgba(124,58,237,0.12),rgba(6,182,212,0.08));border:1px solid var(--border-hover);border-radius:14px;padding:22px;margin-bottom:24px;font-size:14.5px;line-height:1.7;display:none}
+  .ai-note.active{display:block}
+  .ai-note .ai-head{display:flex;align-items:center;gap:10px;font-weight:800;color:var(--accent-2);margin-bottom:10px;font-size:14px;text-transform:uppercase;letter-spacing:1px}
+  .ai-note .spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,0.2);border-top-color:var(--accent-2);border-radius:50%;animation:spin 0.8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+
+  .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);backdrop-filter:blur(8px);z-index:1000;display:none;align-items:center;justify-content:center;padding:20px}
+  .modal.active{display:flex;animation:fadeIn 0.2s ease-out}
+  @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+  .modal-content{background:#0d0d17;border:1px solid var(--border);border-radius:24px;width:100%;max-width:720px;padding:40px;position:relative;box-shadow:0 40px 100px rgba(0,0,0,0.8);max-height:90vh;overflow-y:auto;animation:slideUp 0.3s ease-out}
+  @keyframes slideUp{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .modal-close{position:absolute;top:24px;right:24px;background:rgba(255,255,255,0.05);border:none;color:var(--muted);font-size:18px;cursor:pointer;width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;transition:0.2s;z-index:10}
+  .modal-close:hover{background:rgba(255,0,0,0.2);color:white}
+  .modal-title{font-size:26px;margin-bottom:12px;line-height:1.3;padding-right:40px}
+  .modal-text{color:var(--muted);font-size:16px;margin-bottom:28px;line-height:1.7}
+  .prompt-box{background:rgba(0,0,0,0.5);border:1px solid var(--border);border-radius:14px;padding:24px;font-family:'Consolas',monospace;font-size:14px;color:#a78bfa;white-space:pre-wrap;line-height:1.6;margin-bottom:20px}
+  .test-section{background:rgba(255,255,255,0.02);border:1px dashed var(--border-hover);border-radius:14px;padding:24px;margin-top:10px}
+  .test-title{font-size:15px;font-weight:700;color:var(--accent-2);margin-bottom:12px;display:flex;align-items:center;gap:8px}
+  .test-input{width:100%;background:#000;border:1px solid var(--border);border-radius:10px;padding:14px;color:white;font-family:inherit;font-size:14px;margin-bottom:12px;outline:none;resize:vertical;min-height:60px}
+  .test-input:focus{border-color:var(--accent)}
+  .test-output{margin-top:16px;padding:16px;background:rgba(0,0,0,0.4);border-radius:10px;font-size:14px;line-height:1.6;color:#e2e8f0;display:none;border-left:3px solid var(--accent)}
+  .test-output.active{display:block;animation:fadeIn 0.3s ease}
+  .test-output strong{color:var(--accent-3)}
+
+  footer{padding:60px 0;border-top:1px solid var(--border);text-align:center;color:var(--muted);font-size:14px}
+
+  #chat-toggle{position:fixed;bottom:30px;right:30px;z-index:900;width:64px;height:64px;border-radius:50%;border:none;cursor:pointer;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:white;font-size:28px;box-shadow:0 10px 30px -5px var(--accent);transition:all 0.3s cubic-bezier(0.175,0.885,0.32,1.275);display:flex;align-items:center;justify-content:center}
+  #chat-toggle:hover{transform:scale(1.1) rotate(5deg);box-shadow:0 15px 40px -5px var(--accent)}
+  #chat-panel{position:fixed;bottom:110px;right:30px;z-index:901;width:400px;max-width:calc(100vw - 60px);height:600px;max-height:calc(100vh - 150px);background:rgba(13,13,23,0.95);backdrop-filter:blur(20px);border:1px solid var(--border);border-radius:24px;display:none;flex-direction:column;overflow:hidden;box-shadow:0 30px 80px rgba(0,0,0,0.9);transform-origin:bottom right}
+  #chat-panel.open{display:flex;animation:popIn 0.3s cubic-bezier(0.175,0.885,0.32,1.275)}
+  @keyframes popIn{from{transform:scale(0.9);opacity:0}to{transform:scale(1);opacity:1}}
+  #chat-header{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--border);background:rgba(124,58,237,0.08)}
+  #chat-header .title{font-weight:800;font-size:16px;display:flex;align-items:center;gap:10px;font-family:'Manrope';letter-spacing:0.5px}
+  #chat-header .dot{width:10px;height:10px;border-radius:50%;background:#22c55e;box-shadow:0 0 10px #22c55e}
+  #chat-header button{background:none;border:none;color:var(--muted);font-size:18px;cursor:pointer;padding:6px;border-radius:8px;transition:0.2s}
+  #chat-header button:hover{background:rgba(255,255,255,0.1);color:white}
+  #chat-messages{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:16px}
+  #chat-messages::-webkit-scrollbar{width:6px}
+  #chat-messages::-webkit-scrollbar-thumb{background:rgba(255,255,255,0.1);border-radius:10px}
+  .msg{max-width:88%;padding:14px 18px;border-radius:18px;font-size:14.5px;line-height:1.6;word-wrap:break-word}
+  .msg.user{align-self:flex-end;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:white;border-bottom-right-radius:4px}
+  .msg.assistant{align-self:flex-start;background:rgba(255,255,255,0.06);border:1px solid var(--border);color:var(--text);border-bottom-left-radius:4px}
+  .msg.typing{color:var(--muted);font-style:italic;background:transparent;border:none;padding:5px 10px}
+  .msg-items{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .msg-item{display:flex;flex-direction:column;align-items:flex-start;gap:4px;background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.2);padding:12px 16px;border-radius:12px;cursor:pointer;text-align:left;font-family:inherit;color:var(--text);transition:0.2s;width:100%}
+  .msg-item:hover{background:rgba(124,58,237,0.25);border-color:var(--accent);transform:translateX(4px)}
+  .msg-item-tag{font-size:10px;text-transform:uppercase;color:var(--accent-2);font-weight:800;letter-spacing:1px}
+  .msg-item-title{font-size:14px;font-weight:600}
+  .msg-suggestions{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .suggestion-btn{background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--text);padding:8px 14px;border-radius:100px;font-size:13px;cursor:pointer;font-family:inherit;transition:0.2s}
+  .suggestion-btn:hover{background:var(--accent);border-color:var(--accent);color:white}
+  #chat-input-wrap{display:flex;gap:10px;padding:16px;border-top:1px solid var(--border);background:rgba(0,0,0,0.2)}
+  #chat-input{flex:1;background:rgba(255,255,255,0.05);border:1px solid var(--border);border-radius:14px;padding:14px 18px;color:var(--text);font-family:inherit;font-size:15px;outline:none;transition:0.2s}
+  #chat-input:focus{border-color:var(--accent);background:rgba(255,255,255,0.08)}
+  #chat-send{background:linear-gradient(135deg,var(--accent),var(--accent-2));border:none;color:white;width:48px;border-radius:14px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;transition:0.2s}
+  #chat-send:hover{transform:scale(1.05)}
+
+  @media(max-width:1000px){.stats-row,.kpi-grid{grid-template-columns:repeat(2,1fr)}.swot-grid,.roadmap-grid,.two-col{grid-template-columns:1fr}.sub-nav{display:none}header{padding-top:140px}.strategy-form{grid-template-columns:1fr}}
+  @media(max-width:768px){.search-input-wrap{width:100%}#chat-panel{right:12px;left:12px;width:auto;bottom:100px}.section-head{flex-direction:column;align-items:flex-start}}
+</style>
+</head>
+<body>
+
+<canvas id="bg-canvas"></canvas>
+
+<nav>
+  <div class="container nav-inner">
+    <a href="#" class="logo"><div class="logo-mark">👑</div>AI-Elite Hub</a>
+    <a href="#buy" class="btn btn-primary" style="padding:10px 24px;font-size:14px">Купить доступ</a>
+  </div>
+</nav>
+
+<div class="sub-nav">
+  <a href="#tools">🛠️ Инструменты</a>
+  <a href="#businesses">🚀 Бизнесы под ключ</a>
+  <a href="#strategy">📊 AI-Аналитика</a>
+  <a href="#cases">📈 Кейсы</a>
+  <a href="#animations">🎬 Анимации</a>
+</div>
+
+<header class="container">
+  <div class="badge">Экспоненциальный движок v1.6</div>
+  <h1>Твоя <span class="gradient-text">AI-Империя</span><br>в одном файле</h1>
+  <p class="hero-sub">15 000+ AI-инструментов, 500 бизнес-моделей, 500 кейсов, 1000 анимаций и полноценный AI-Аналитик со стратегией бизнеса. Всё работает автономно прямо из браузера.</p>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-num" id="stat-tools">0</div><div class="stat-label">Инструментов</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-businesses">0</div><div class="stat-label">Бизнесов под ключ</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-cases">0</div><div class="stat-label">Кейсов</div></div>
+    <div class="stat-box"><div class="stat-num" id="stat-anims">0</div><div class="stat-label">Анимаций</div></div>
+  </div>
+</header>
+
+<section id="tools" class="container">
+  <div class="section-head">
+    <div><h2 class="section-title">🛠️ AI-Инструменты</h2><p class="section-sub">Нажми на карточку, чтобы протестировать инструмент прямо на сайте.</p></div>
+    <div class="search-input-wrap"><span class="search-icon">🔍</span><input type="text" class="search-input" id="search-tools" placeholder="Поиск по 15 000 инструментам..."></div>
+  </div>
+  <div class="grid-3" id="tools-grid"></div>
+  <div class="load-more-wrap"><button class="btn btn-ghost" id="load-more-tools">Показать ещё 30</button></div>
+</section>
+
+<section id="businesses" class="container">
+  <div class="section-head">
+    <div><h2 class="section-title">🚀 500 Бизнесов под ключ</h2><p class="section-sub">Готовая модель + план запуска за 30 дней + AI-инструменты.</p></div>
+    <div class="search-input-wrap"><span class="search-icon">🔍</span><input type="text" class="search-input" id="search-businesses" placeholder="Поиск бизнес-моделей..."></div>
+  </div>
+  <div class="grid-3" id="businesses-grid"></div>
+  <div class="load-more-wrap"><button class="btn btn-ghost" id="load-more-businesses">Показать ещё 30</button></div>
+</section>
+
+<!-- ===== AI-АНАЛИТИКА ===== -->
+<section id="strategy" class="container">
+  <div class="section-head">
+    <div><h2 class="section-title">📊 AI-Аналитик и Стратег</h2><p class="section-sub">Введите данные бизнеса — получите KPI, прогноз выручки, SWOT, юнит-экономику и план на 90 дней.</p></div>
+  </div>
+
+  <!-- Форма теперь не отправляет данные, кнопка работает через JS -->
+  <form class="strategy-form" id="strategy-form" onsubmit="event.preventDefault();">
+    <div class="form-group">
+      <label>Ниша</label>
+      <select id="st-niche">
+        <option value="E-commerce">E-commerce</option>
+        <option value="Онлайн-образование" selected>Онлайн-образование</option>
+        <option value="Услуги">Услуги</option>
+        <option value="Еда и доставка">Еда и доставка</option>
+        <option value="IT и технологии">IT и технологии</option>
+        <option value="Здоровье и фитнес">Здоровье и фитнес</option>
+        <option value="Финансы">Финансы</option>
+        <option value="Медиа и контент">Медиа и контент</option>
+        <option value="Недвижимость">Недвижимость</option>
+        <option value="Логистика">Логистика</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Что продаёте</label>
+      <input type="text" id="st-product" placeholder="Например: онлайн-курс по Excel" value="Онлайн-курс по Excel для бухгалтеров">
+    </div>
+    <div class="form-group">
+      <label>Стартовый бюджет, ₽</label>
+      <input type="number" id="st-budget" placeholder="100000" value="100000" min="10000" step="10000">
+    </div>
+    <div class="form-group">
+      <label>Цель на 12 месяцев</label>
+      <select id="st-goal">
+        <option value="Выйти на 300 000 ₽/мес">Выйти на 300 000 ₽/мес</option>
+        <option value="Окупить вложения за 3 месяца" selected>Окупить вложения за 3 месяца</option>
+        <option value="Масштабировать до 1 000 000 ₽/мес">Масштабировать до 1 000 000 ₽/мес</option>
+        <option value="Запустить с нуля и протестировать">Запустить с нуля и протестировать</option>
+      </select>
+    </div>
+    <div class="form-group full">
+      <label>Ключевое ограничение (необязательно)</label>
+      <input type="text" id="st-constraint" placeholder="Например: 1 человек в команде, нет отдела продаж" value="1 человек">
+    </div>
+    <div class="actions">
+      <button type="button" class="btn btn-primary" id="st-run-btn" onclick="runStrategy()" style="flex:1;min-width:220px">🚀 Сгенерировать стратегию</button>
+      <button type="button" class="btn btn-ghost" onclick="document.getElementById('strategy-form').reset()">Сбросить</button>
+    </div>
+  </form>
+
+  <div class="dashboard" id="dashboard">
+    <div class="dash-head">
+      <div>
+        <h3 id="dash-title">Стратегия</h3>
+        <p id="dash-sub">Сгенерировано AI-Аналитиком</p>
+      </div>
+      <div class="dash-actions">
+        <button class="btn btn-ghost" onclick="discussStrategy()">💬 Обсудить с помощником</button>
+        <button class="btn btn-primary" onclick="downloadReport()">⬇️ Скачать отчёт</button>
+      </div>
+    </div>
+
+    <div class="ai-note" id="strat-ai-note"></div>
+
+    <div class="kpi-grid" id="kpi-grid"></div>
+
+    <div class="chart-card">
+      <h4>📈 Прогноз выручки и прибыли на 12 месяцев</h4>
+      <div class="chart-legend">
+        <span><i class="dot-line" style="background:var(--accent-2)"></i> Выручка</span>
+        <span><i class="dot-line" style="background:var(--green)"></i> Прибыль</span>
+      </div>
+      <canvas id="strat-chart"></canvas>
+    </div>
+
+    <h3 style="font-size:20px;margin-bottom:16px">🧭 SWOT-анализ</h3>
+    <div class="swot-grid" id="swot-grid"></div>
+
+    <h3 style="font-size:20px;margin:24px 0 16px">💰 Юнит-экономика</h3>
+    <table class="econ-table" id="econ-table"></table>
+
+    <h3 style="font-size:20px;margin:0 0 16px">🗺️ Дорожная карта на 90 дней</h3>
+    <div class="roadmap-grid" id="roadmap-grid"></div>
+
+    <div class="two-col">
+      <div class="list-card risks">
+        <h5>⚠️ Риски и как их снизить</h5>
+        <ul id="risks-list"></ul>
+      </div>
+      <div class="list-card">
+        <h5>⚡ Быстрые победы</h5>
+        <ul id="wins-list"></ul>
+      </div>
+    </div>
+
+    <div class="list-card" style="margin-bottom:24px">
+      <h5>🧠 Вывод аналитика</h5>
+      <p id="advisor-text" style="color:var(--muted);font-size:14.5px;line-height:1.8"></p>
+    </div>
+  </div>
+</section>
+
+<section id="cases" class="container">
+  <div class="section-head">
+    <div><h2 class="section-title">📈 500 Кейсов для бизнеса</h2><p class="section-sub">Реальные сценарии применения нейросетей в разных нишах.</p></div>
+    <div class="search-input-wrap"><span class="search-icon">🔍</span><input type="text" class="search-input" id="search-cases" placeholder="Поиск кейсов..."></div>
+  </div>
+  <div class="grid-3" id="cases-grid"></div>
+</section>
+
+<section id="animations" class="container">
+  <div class="section-head">
+    <div><h2 class="section-title">🎬 Лаборатория 1000 Анимаций</h2><p class="section-sub">Уникальные CSS-анимации, сгенерированные на лету для UI/UX.</p></div>
+  </div>
+  <div class="anim-grid" id="anim-grid"></div>
+</section>
+
+<section id="buy" class="container" style="text-align:center;padding:120px 0;">
+  <h2 class="section-title" style="font-size:48px;margin-bottom:20px;justify-content:center">Готовы забрать этот актив?</h2>
+  <p style="color:var(--muted);font-size:18px;max-width:600px;margin:0 auto 40px">Этот файл — готовый бизнес. Вы можете использовать его для себя или продавать доступ клиентам.</p>
+  <a href="https://digiseller.com/ВАШ_ID" class="btn btn-primary" style="font-size:20px;padding:20px 60px;border-radius:100px">Купить на Digiseller</a>
+</section>
+
+<footer><div class="container"><p>AI-Elite Hub © 2026. Сгенерировано нейросетью. Все права защищены.</p></div></footer>
+
+<!-- Модалка -->
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="card-tag" id="modal-tag">Инструмент</div>
+    <h3 class="modal-title" id="modal-title">Название</h3>
+    <p class="modal-text" id="modal-desc">Описание</p>
+    <div style="font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:600">Системный промпт:</div>
+    <div class="prompt-box" id="modal-prompt">Промпт...</div>
+    <div class="test-section">
+      <div class="test-title">🧪 Протестировать этот навык</div>
+      <textarea class="test-input" id="test-input" placeholder="Опишите вашу задачу..."></textarea>
+      <button class="btn btn-primary" id="test-btn" style="width:100%;padding:12px" onclick="runDemoTest()">🚀 Сгенерировать ответ</button>
+      <div class="test-output" id="test-output"></div>
+    </div>
+    <button class="btn btn-ghost" style="width:100%;margin-top:16px" onclick="copyPrompt()">📋 Скопировать промпт</button>
+  </div>
+</div>
+
+<!-- Настройки API -->
+<div class="modal" id="api-modal">
+  <div class="modal-content">
+    <button class="modal-close" onclick="closeApiModal()">✕</button>
+    <h3 class="modal-title">⚙️ Настройки AI</h3>
+    <p class="modal-text">По умолчанию всё работает офлайн (движки сайта). Для реального диалога и AI-комментария к стратегии вставьте API-ключ DeepSeek или OpenAI. Ключ хранится только в браузере.</p>
+    <label style="display:block;font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:600">Провайдер</label>
+    <select id="api-provider" style="width:100%;padding:14px;margin-bottom:20px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;outline:none">
+      <option value="deepseek">DeepSeek (deepseek-chat)</option>
+      <option value="openai">OpenAI (gpt-4o-mini)</option>
+    </select>
+    <label style="display:block;font-size:13px;color:var(--muted);margin-bottom:8px;font-weight:600">API-ключ</label>
+    <input type="password" id="api-key-input" placeholder="sk-..." style="width:100%;padding:14px;background:rgba(0,0,0,0.3);border:1px solid var(--border);border-radius:12px;color:var(--text);font-family:inherit;margin-bottom:28px;outline:none">
+    <button class="btn btn-primary" style="width:100%" onclick="saveApiSettings()">Сохранить</button>
+    <button class="btn btn-ghost" style="width:100%;margin-top:12px" onclick="clearApiSettings()">Удалить ключ</button>
+  </div>
+</div>
+
+<!-- Чат -->
+<button id="chat-toggle" title="AI-Помощник">💬</button>
+<div id="chat-panel">
+  <div id="chat-header">
+    <div class="title"><span class="dot"></span>AI-Помощник</div>
+    <div style="display:flex;gap:4px">
+      <button id="chat-settings" title="Настройки">⚙️</button>
+      <button id="chat-close" title="Закрыть">✕</button>
+    </div>
+  </div>
+  <div id="chat-messages"></div>
+  <div id="chat-input-wrap">
+    <input id="chat-input" placeholder="Спросите что угодно..." autocomplete="off">
+    <button id="chat-send">➤</button>
+  </div>
+</div>
+
+<script>
+const storage={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},remove(k){try{localStorage.removeItem(k)}catch(e){}}};
+
+// ===== 1000 АНИМАЦИЙ =====
+const styleSheet=document.createElement("style");document.head.appendChild(styleSheet);
+let animRules="";
+for(let i=0;i<1000;i++){const tx=(Math.random()-0.5)*30,ty=(Math.random()-0.5)*30,rot=(Math.random()-0.5)*180,sc=0.5+Math.random(),dur=0.5+Math.random()*2;animRules+=`@keyframes anim-${i}{0%{transform:translate(0,0) rotate(0) scale(1);opacity:1}100%{transform:translate(${tx}px,${ty}px) rotate(${rot}deg) scale(${sc});opacity:.2}} .a-${i}{animation:anim-${i} ${dur}s infinite alternate ease-in-out}`;}
+styleSheet.textContent=animRules;
+const animGrid=document.getElementById('anim-grid');
+for(let i=0;i<120;i++){const d=document.createElement('div');d.className='anim-box';d.innerHTML=`<div class="anim-shape a-${i*8}"></div>`;animGrid.appendChild(d);}
+
+// ===== 15 000 ИНСТРУМЕНТОВ =====
+const ATOMS={
+  actions:[{id:"write",label:"Написать",verb:"напиши"},{id:"analyze",label:"Проанализировать",verb:"проанализируй"},{id:"optimize",label:"Оптимизировать",verb:"оптимизируй"},{id:"generate",label:"Сгенерировать",verb:"сгенерируй"},{id:"improve",label:"Улучшить",verb:"улучши"},{id:"translate",label:"Перевести",verb:"переведи"},{id:"summarize",label:"Суммировать",verb:"суммируй"},{id:"plan",label:"Спланировать",verb:"спланируй"},{id:"audit",label:"Проверить",verb:"проверь"},{id:"compare",label:"Сравнить",verb:"сравни"}],
+  objects:[{id:"text",label:"текст"},{id:"article",label:"статью"},{id:"code",label:"код"},{id:"script",label:"сценарий"},{id:"email",label:"письмо"},{id:"resume",label:"резюме"},{id:"contract",label:"договор"},{id:"content-plan",label:"контент-план"},{id:"seo",label:"SEO-стратегию"},{id:"business-plan",label:"бизнес-план"}],
+  niches:[{id:"marketing",label:"для маркетинга"},{id:"it",label:"для IT"},{id:"hr",label:"для HR"},{id:"legal",label:"для юристов"},{id:"blog",label:"для блога"},{id:"ecom",label:"для e-commerce"},{id:"startup",label:"для стартапа"},{id:"telegram",label:"для Telegram"},{id:"sales",label:"для продаж"},{id:"education",label:"для образования"}],
+  formats:[{id:"checklist",label:"чек-лист"},{id:"steps",label:"пошаговый план"},{id:"table",label:"таблица"},{id:"short",label:"кратко"},{id:"detailed",label:"подробно"}],
+  tones:[{id:"expert",label:"экспертный"},{id:"friendly",label:"дружелюбный"},{id:"official",label:"официальный"}]
+};
+function* generateAllTools(){
+  for(const a of ATOMS.actions)for(const o of ATOMS.objects)for(const n of ATOMS.niches)for(const f of ATOMS.formats)for(const t of ATOMS.tones){
+    yield{id:`${a.id}_${o.id}_${n.id}_${f.id}_${t.id}`,tag:"🛠️ Инструмент",title:`${a.label} ${o.label} ${n.label}`,desc:`AI-помощник: ${a.verb} ${o.label} ${n.label}. Формат: ${f.label}. Тон: ${t.label}.`,prompt:`Действуй как эксперт ${n.label}. ${a.label} ${o.label}. Выдай результат в формате «${f.label}», тон — ${t.label}.`};
+  }
+}
+let allToolsGen=generateAllTools(),currentToolsSearch="";const TOOLS_PER_PAGE=30;
+function loadTools(reset=false){
+  const grid=document.getElementById('tools-grid'),btn=document.getElementById('load-more-tools');
+  if(reset){grid.innerHTML='';allToolsGen=generateAllTools();}
+  let loaded=0;const q=currentToolsSearch.toLowerCase();
+  for(const tool of allToolsGen){
+    if(!q||tool.title.toLowerCase().includes(q)||tool.desc.toLowerCase().includes(q)){
+      const div=document.createElement('div');div.className='card';
+      div.innerHTML=`<div class="card-tag">${tool.tag}</div><div class="card-title">${tool.title}</div><div class="card-desc">${tool.desc}</div><div class="card-btn">Открыть и протестировать</div>`;
+      div.onclick=()=>openModal(tool);grid.appendChild(div);loaded++;
+      if(loaded>=TOOLS_PER_PAGE)break;
+    }
+  }
+  btn.style.display=loaded<TOOLS_PER_PAGE?'none':'inline-flex';
+}
+let searchTimeout;
+document.getElementById('search-tools').addEventListener('input',e=>{clearTimeout(searchTimeout);searchTimeout=setTimeout(()=>{currentToolsSearch=e.target.value;loadTools(true);},300);});
+document.getElementById('load-more-tools').addEventListener('click',()=>loadTools(false));
+
+// ===== 500 КЕЙСОВ =====
+const industries=["Малый бизнес","Крупный ритейл","Онлайн-школа","IT-стартап","Медицинская клиника","Юридическое бюро","Ресторан","Производство","Агентство","Фрилансер"];
+const tasks=["Увеличение продаж","Снижение затрат","Автоматизация рутины","Улучшение клиентского сервиса","Генерация лидов","Создание контента","Анализ конкурентов","Оптимизация процессов","Обучение персонала","Разработка стратегии"];
+const casesData=[];
+for(let i=0;i<50;i++)for(let j=0;j<10;j++){const ind=industries[i%10],task=tasks[j%10];casesData.push({tag:"📈 Кейс",title:`${task} в сфере: ${ind}`,desc:`Как с помощью AI-инструментов решить задачу "${task}" для компании из ниши "${ind}".`,prompt:`Составь пошаговый план: как внедрить нейросети для ${task.toLowerCase()} в компании (${ind}). Опиши 5 шагов, инструменты и ожидаемый результат.`});}
+function renderCases(data){const g=document.getElementById('cases-grid');g.innerHTML='';data.slice(0,30).forEach(item=>{const d=document.createElement('div');d.className='card';d.innerHTML=`<div class="card-tag">${item.tag}</div><div class="card-title">${item.title}</div><div class="card-desc">${item.desc}</div><div class="card-btn">Открыть и протестировать</div>`;d.onclick=()=>openModal(item);g.appendChild(d);});}
+document.getElementById('search-cases').addEventListener('input',e=>{const v=e.target.value.toLowerCase();renderCases(casesData.filter(t=>t.title.toLowerCase().includes(v)));});
+renderCases(casesData);
+
+// ===== 500 БИЗНЕСОВ =====
+const BIZ_ATOMS={
+  industries:[{id:"ecom",label:"E-commerce"},{id:"edu",label:"Онлайн-образование"},{id:"services",label:"Услуги"},{id:"food",label:"Еда и доставка"},{id:"tech",label:"IT и технологии"},{id:"health",label:"Здоровье и фитнес"},{id:"finance",label:"Финансы"},{id:"content",label:"Медиа и контент"},{id:"realestate",label:"Недвижимость"},{id:"logistics",label:"Логистика"}],
+  models:[{id:"dropship",label:"Дропшиппинг"},{id:"subscription",label:"Подписка"},{id:"agency",label:"Агентство"},{id:"marketplace",label:"Маркетплейс"},{id:"saas",label:"SaaS-сервис"},{id:"consulting",label:"Консалтинг"},{id:"franchise",label:"Франшиза"},{id:"offline",label:"Офлайн-точка"},{id:"info",label:"Инфопродукт"},{id:"affiliate",label:"Партнёрский бизнес"}],
+  money:[{id:"ads",label:"Реклама"},{id:"sub",label:"Подписка"},{id:"product",label:"Продажа товара"},{id:"aff",label:"Партнёрские программы"},{id:"services",label:"Продажа услуг"}]
+};
+function* generateAllBusinesses(){
+  for(const ind of BIZ_ATOMS.industries)for(const model of BIZ_ATOMS.models)for(const m of BIZ_ATOMS.money){
+    yield{id:`biz_${ind.id}_${model.id}_${m.id}`,tag:"🚀 Бизнес под ключ",title:`${model.label} в нише «${ind.label}»`,desc:`Готовая модель: ${model.label} с монетизацией через ${m.label.toLowerCase()}. План запуска за 30 дней, AI-инструменты и метрики.`,prompt:`Ты — бизнес-консультант. Составь подробный план запуска бизнеса «${model.label}» в нише «${ind.label}» с монетизацией через ${m.label.toLowerCase()}.\n\nВключи:\n1) Анализ рынка и 3 главных конкурента.\n2) Целевую аудиторию и боли клиентов.\n3) Продукт/услугу: что именно продаём и по какой цене.\n4) Каналы привлечения (2 бесплатных + 2 платных).\n5) План на 30 дней: неделя за неделей.\n6) Стартовый бюджет (минимум / оптимально).\n7) Ключевые метрики (CAC, LTV, конверсия, точка безубыточности).\n8) Какие AI-инструменты использовать на каждом этапе.\n9) Риски и как их снизить.\n10) Первые 3 шага, которые можно сделать сегодня.`};
+  }
+}
+let allBizGen=generateAllBusinesses(),currentBizSearch="";const BIZ_PER_PAGE=30;
+function loadBusinesses(reset=false){
+  const grid=document.getElementById('businesses-grid'),btn=document.getElementById('load-more-businesses');
+  if(reset){grid.innerHTML='';allBizGen=generateAllBusinesses();}
+  let loaded=0;const q=currentBizSearch.toLowerCase();
+  for(const biz of allBizGen){
+    if(!q||biz.title.toLowerCase().includes(q)||biz.desc.toLowerCase().includes(q)){
+      const div=document.createElement('div');div.className='card';
+      div.innerHTML=`<div class="card-tag">${biz.tag}</div><div class="card-title">${biz.title}</div><div class="card-desc">${biz.desc}</div><div class="card-btn">Открыть и протестировать</div>`;
+      div.onclick=()=>openModal(biz);grid.appendChild(div);loaded++;
+      if(loaded>=BIZ_PER_PAGE)break;
+    }
+  }
+  btn.style.display=loaded<BIZ_PER_PAGE?'none':'inline-flex';
+}
+let bizSearchTimeout;
+document.getElementById('search-businesses').addEventListener('input',e=>{clearTimeout(bizSearchTimeout);bizSearchTimeout=setTimeout(()=>{currentBizSearch=e.target.value;loadBusinesses(true);},300);});
+document.getElementById('load-more-businesses').addEventListener('click',()=>loadBusinesses(false));
+loadBusinesses(true);
+
+// ===== МОДАЛКА =====
+const modal=document.getElementById('modal');let currentPromptText="";let currentItem=null;
+function openModal(item){
+  currentItem=item;
+  document.getElementById('modal-tag').innerText=item.tag||'';
+  document.getElementById('modal-title').innerText=item.title||'';
+  document.getElementById('modal-desc').innerText=item.desc||'';
+  document.getElementById('modal-prompt').innerText=item.prompt||'';
+  currentPromptText=item.prompt||'';
+  document.getElementById('test-input').value='';
+  const out=document.getElementById('test-output');out.classList.remove('active');out.innerHTML='';
+  modal.classList.add('active');
+}
+function closeModal(){modal.classList.remove('active');}
+function copyPrompt(){const done=()=>{const b=document.querySelector('#modal .btn-ghost'),o=b.innerText;b.innerText='✅ Скопировано!';setTimeout(()=>b.innerText=o,2000);};if(navigator.clipboard){navigator.clipboard.writeText(currentPromptText).then(done).catch(()=>fallbackCopy(done));}else fallbackCopy(done);}
+function fallbackCopy(done){const ta=document.createElement('textarea');ta.value=currentPromptText;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');}catch(e){}ta.remove();done();}
+
+async function runDemoTest(){
+  const userInput=document.getElementById('test-input').value.trim();
+  if(!userInput){alert('Опишите вашу задачу.');return;}
+  const out=document.getElementById('test-output');const btn=document.getElementById('test-btn');
+  btn.innerText='⏳ Нейросеть думает...';btn.disabled=true;out.classList.add('active');out.innerHTML='<span style="color:var(--muted)">Анализирую запрос...</span>';
+  if(Assistant.apiKey){
+    try{
+      const res=await fetch(Assistant.provider==='deepseek'?'https://api.deepseek.com/chat/completions':'https://api.openai.com/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${Assistant.apiKey}`},body:JSON.stringify({model:Assistant.provider==='deepseek'?'deepseek-chat':'gpt-4o-mini',messages:[{role:'system',content:currentItem.prompt},{role:'user',content:userInput}],temperature:0.7})});
+      const data=await res.json();
+      out.innerHTML=`<div style="color:var(--accent-2);font-weight:700;margin-bottom:10px">✅ Результат (Real AI):</div>${escapeHtml(data.choices[0].message.content).replace(/\n/g,'<br>')}`;
+      btn.innerText='🚀 Сгенерировать ответ';btn.disabled=false;return;
+    }catch(e){console.warn('API error, fallback',e);}
+  }
+  setTimeout(()=>{
+    out.innerHTML=`<div style="color:var(--accent-3);font-weight:700;margin-bottom:10px">💡 Результат (Демо-режим):</div>${generateMockResponse(currentItem,userInput)}`;
+    btn.innerText='🚀 Сгенерировать ответ';btn.disabled=false;
+  },1400);
+}
+function generateMockResponse(item,input){
+  const t=item.tag.toLowerCase();const isBiz=t.includes('бизнес');const isCase=t.includes('кейс');
+  let html=`<p>Отличная задача! Применил навык <strong>«${escapeHtml(item.title)}»</strong> к вашему запросу: <em>«${escapeHtml(input)}»</em>.</p><br>`;
+  if(isBiz){
+    html+=`<p><strong>📊 Анализ рынка:</strong> спрос в нише растёт, конкуренты используют устаревшие подходы.</p>`;
+    html+=`<p><strong>🎯 ЦА:</strong> малые и средние компании, которым важна экономия времени.</p>`;
+    html+=`<p><strong>🛠️ План на 30 дней:</strong></p><ul><li>Неделя 1: упаковка оффера и лендинг с AI.</li><li>Неделя 2: запуск 2 каналов трафика.</li><li>Неделя 3: автоматизация ответов и продаж.</li><li>Неделя 4: аналитика и масштабирование.</li></ul>`;
+    html+=`<p><strong>💰 Бюджет:</strong> ~50 000 ₽ (30 000 реклама, 20 000 AI-сервисы).</p>`;
+  }else if(isCase){
+    html+=`<ol><li>Выделите 3 рутинные задачи.</li><li>Передайте их AI (отчёты, письма, тексты).</li><li>Обучите команду базовым промптам.</li><li>Внедрите контроль: ИИ делает черновик, человек правит.</li></ol><p><strong>📈 Результат:</strong> экономия до 40% времени.</p>`;
+  }else{
+    html+=`<div style="background:rgba(255,255,255,0.05);padding:15px;border-radius:10px;margin-top:10px;font-style:italic">«На основе вашего запроса сгенерирован детальный ответ с учётом системного промпта. В полной версии (с API-ключом) вы получите реальный ответ от DeepSeek/GPT-4.»</div>`;
+  }
+  return html;
+}
+
+// ===== AI-АНАЛИТИК =====
+let lastStrategy=null;
+function hashStr(s){if(typeof s!=='string')s=String(s);let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+const fmt=n=>Math.round(n).toLocaleString('ru-RU');
+const BASE_PRICES={"E-commerce":2500,"Онлайн-образование":15000,"Услуги":30000,"Еда и доставка":1200,"IT и технологии":50000,"Здоровье и фитнес":5000,"Финансы":20000,"Медиа и контент":3000,"Недвижимость":100000,"Логистика":25000};
+
+function runStrategy(){
+  const btn = document.getElementById('st-run-btn');
+  btn.innerText = '⏳ Генерация...';
+  btn.disabled = true;
+
+  setTimeout(() => {
+    try {
+      const niche=document.getElementById('st-niche').value;
+      const product=document.getElementById('st-product').value.trim()||'продукт';
+      const budget=Math.max(10000,parseInt(document.getElementById('st-budget').value)||100000);
+      const goal=document.getElementById('st-goal').value;
+      const constraint=document.getElementById('st-constraint').value.trim();
+
+      const rnd=mulberry32(hashStr(niche+product+budget+goal));
+      const basePrice=BASE_PRICES[niche]||5000;
+      const price=Math.round(basePrice*(0.8+rnd()*0.6)/100)*100;
+      const cogs=Math.round(price*(0.18+rnd()*0.22));
+      const gross=price-cogs;
+      const cac=Math.round(price*(0.25+rnd()*0.35)/10)*10;
+      const ltv=price*(2+Math.round(rnd()*4));
+      const ltvCac=ltv/cac;
+      const clientsMonth=Math.max(3,Math.round(budget/cac*0.8));
+      const monthlyFixed=Math.round(budget*0.15+rnd()*budget*0.1);
+
+      let growth=1.15+rnd()*0.2;
+      if(goal.includes('1 000 000'))growth+=0.15;
+      if(goal.includes('Окупить'))growth+=0.05;
+
+      const months=[];let rev=price*clientsMonth*0.4;
+      let beMonth=null;
+      for(let m=1;m<=12;m++){
+        const revenue=Math.round(rev);
+        const variable=revenue*(cogs/price);
+        const profit=Math.round(revenue-variable-monthlyFixed);
+        months.push({m,revenue,profit});
+        if(beMonth===null&&profit>0&&m>=2)beMonth=m;
+        rev*=growth;
+      }
+      const yearRevenue=months.reduce((s,x)=>s+x.revenue,0);
+      const yearProfit=months.reduce((s,x)=>s+x.profit,0);
+      const romi=Math.round((yearProfit-budget)/budget*100);
+
+      const data={niche,product,budget,goal,constraint,price,cogs,gross,cac,ltv,ltvCac,clientsMonth,months,yearRevenue,yearProfit,beMonth:beMonth||'—',romi,monthlyFixed};
+      lastStrategy=data;
+      
+      renderStrategy(data);
+    } catch (err) {
+      console.error("Ошибка:", err);
+      alert("Ошибка при генерации: " + err.message);
+    } finally {
+      btn.innerText = '🚀 Сгенерировать стратегию';
+      btn.disabled = false;
+    }
+  }, 100);
+}
+
+function renderStrategy(d){
+  const dash=document.getElementById('dashboard');
+  dash.classList.add('active');
+  document.getElementById('dash-title').textContent=`Стратегия: ${d.product} (${d.niche})`;
+  document.getElementById('dash-sub').textContent=`Цель: ${d.goal} · Бюджет: ${fmt(d.budget)} ₽`;
+
+  document.getElementById('kpi-grid').innerHTML=`
+    <div class="kpi"><div class="kpi-label">Выручка за 12 мес</div><div class="kpi-value">${fmt(d.yearRevenue)} ₽</div><div class="kpi-sub">Прогноз при текущей модели</div></div>
+    <div class="kpi green"><div class="kpi-label">Прибыль за 12 мес</div><div class="kpi-value">${fmt(d.yearProfit)} ₽</div><div class="kpi-sub">ROMI ${d.romi}%</div></div>
+    <div class="kpi gold"><div class="kpi-label">Точка безубыточности</div><div class="kpi-value">${d.beMonth} мес</div><div class="kpi-sub">Выход в плюс</div></div>
+    <div class="kpi ${d.ltvCac>=3?'green':'red'}"><div class="kpi-label">LTV / CAC</div><div class="kpi-value">${d.ltvCac.toFixed(1)}x</div><div class="kpi-sub">CAC ${fmt(d.cac)} ₽ · LTV ${fmt(d.ltv)} ₽</div></div>`;
+
+  document.getElementById('swot-grid').innerHTML=`
+    <div class="swot s"><h5>💪 Сильные стороны</h5><ul>
+      <li>Фокус на узкой нише «${d.niche}» — быстрое позиционирование</li>
+      <li>Валовая маржа ${Math.round(d.gross/d.price*100)}% даёт запас на рекламу</li>
+      <li>AI-автоматизация маркетинга и поддержки с первого дня</li>
+      <li>Быстрый запуск MVP за 30 дней</li></ul></div>
+    <div class="swot w"><h5>⚠️ Слабые стороны</h5><ul>
+      <li>Стартовый бюджет ${fmt(d.budget)} ₽ ограничивает масштаб</li>
+      <li>CAC ${fmt(d.cac)} ₽ требует постоянного контроля</li>
+      <li>Нет узнаваемого бренда на старте</li>
+      <li>${d.constraint?('Ограничение: '+d.constraint):'Зависимость от одного-двух каналов трафика'}</li></ul></div>
+    <div class="swot o"><h5>🚀 Возможности</h5><ul>
+      <li>Растущий спрос на AI-решения в нише</li>
+      <li>Партнёрства и affiliate-каналы для дешёвого трафика</li>
+      <li>Апселл и подписка: рост LTV до ${fmt(d.ltv*1.5)} ₽</li>
+      <li>Автоматизация до ${Math.round(40+Math.random()*20)}% рутины</li></ul></div>
+    <div class="swot t"><h5>🛡️ Угрозы</h5><ul>
+      <li>Рост стоимости рекламы в сезон</li>
+      <li>Копирование модели конкурентами</li>
+      <li>Регуляторные и платёжные риски</li>
+      <li>Сезонность спроса в нише</li></ul></div>`;
+
+  const payback=(d.cac/d.gross).toFixed(1);
+  document.getElementById('econ-table').innerHTML=`
+    <tr><th>Показатель</th><th>Значение</th></tr>
+    <tr><td>Средняя цена продукта</td><td>${fmt(d.price)} ₽</td></tr>
+    <tr><td>Себестоимость</td><td>${fmt(d.cogs)} ₽</td></tr>
+    <tr><td>Валовая маржа с единицы</td><td>${fmt(d.gross)} ₽</td></tr>
+    <tr class="warn"><td>CAC (стоимость клиента)</td><td>${fmt(d.cac)} ₽</td></tr>
+    <tr><td>LTV (пожизненная ценность)</td><td>${fmt(d.ltv)} ₽</td></tr>
+    <tr class="${d.ltvCac>=3?'good':'warn'}"><td>LTV / CAC</td><td>${d.ltvCac.toFixed(1)}x</td></tr>
+    <tr><td>Окупаемость клиента</td><td>${payback} мес</td></tr>
+    <tr><td>Постоянные расходы в месяц</td><td>${fmt(d.monthlyFixed)} ₽</td></tr>
+    <tr class="good"><td>Клиентов в месяц (план)</td><td>${d.clientsMonth}</td></tr>`;
+
+  document.getElementById('roadmap-grid').innerHTML=`
+    <div class="road"><div class="road-step">1</div><h5>Дни 1–14: упаковка</h5><p>Оффер, лендинг на AI, аналитика, 10 креативов, настройка CRM.</p></div>
+    <div class="road"><div class="road-step">2</div><h5>Дни 15–30: первый трафик</h5><p>2 канала (бесплатный + платный), 20 A/B-тестов, первые продажи.</p></div>
+    <div class="road"><div class="road-step">3</div><h5>Дни 31–60: оптимизация</h5><p>Снижение CAC на 15–25%, скрипты продаж, AI-поддержка 24/7.</p></div>
+    <div class="road"><div class="road-step">4</div><h5>Дни 61–90: масштаб</h5><p>Увеличение бюджета на прибыльные каналы, партнёрки, апселлы.</p></div>`;
+
+  document.getElementById('risks-list').innerHTML=`
+    <li>Высокий CAC ${fmt(d.cac)} ₽ — тестируйте минимум 3 канала и креативы.</li>
+    <li>Низкая конверсия — внедрите AI-квиз и прогрев в мессенджерах.</li>
+    <li>Ограниченный бюджет — начните с MVP и первых 10 клиентов.</li>
+    <li>Кассовый разрыв — держите резерв 20% бюджета на 2 месяца.</li>
+    <li>${d.constraint||'Зависимость от одного канала — диверсифицируйте трафик.'}</li>`;
+
+  document.getElementById('wins-list').innerHTML=`
+    <li>Запустить лендинг с AI-генерацией оффера за 1 день.</li>
+    <li>Настроить автоворонку в Telegram через AI-бота.</li>
+    <li>Сгенерировать 30 постов и 10 Reels с помощью AI.</li>
+    <li>Собрать базу 100 лидов через партнёрский чат.</li>
+    <li>Внедрить AI-чат поддержки — экономия 10+ часов в неделю.</li>`;
+
+  document.getElementById('advisor-text').innerHTML=
+    `При бюджете <strong>${fmt(d.budget)} ₽</strong> и цели «${d.goal}» модель показывает выход в прибыль к <strong>${d.beMonth} месяцу</strong> и ROMI <strong>${d.romi}%</strong> за год. `+
+    `Ключевой рычаг — соотношение LTV/CAC (<strong>${d.ltvCac.toFixed(1)}x</strong>): держите его выше 3x, и бизнес будет масштабироваться. `+
+    `Фокус первых 30 дней — снизить CAC ниже ${fmt(d.cac)} ₽ и поднять конверсию в оплату. `+
+    `Используйте AI-инструменты хаба для контента, продаж и поддержки — это даст экономию времени и денег на старте.`;
+
+  setTimeout(() => drawChart(d.months), 50);
+
+  const aiNote=document.getElementById('strat-ai-note');
+  if(Assistant.apiKey){
+    aiNote.classList.add('active');
+    aiNote.innerHTML='<div class="ai-head"><span class="spinner"></span> AI-Аналитик готовит комментарий…</div>';
+    callStrategyLLM(d).then(text=>{
+      aiNote.innerHTML=`<div class="ai-head">🧠 Комментарий AI-Аналитика</div><div style="color:var(--text);white-space:pre-wrap">${escapeHtml(text)}</div>`;
+    }).catch(()=>{
+      aiNote.innerHTML='<div class="ai-head">🧠 Комментарий AI-Аналитика</div><div style="color:var(--muted)">Не удалось получить комментарий (проверьте API-ключ). Основная стратегия сгенерирована офлайн-движком.</div>';
+    });
+  }else{
+    aiNote.classList.remove('active');
+    aiNote.innerHTML='';
+  }
+
+  setTimeout(()=>document.getElementById('dashboard').scrollIntoView({behavior:'smooth',block:'start'}),100);
+}
+
+function drawChart(months){
+  const canvas=document.getElementById('strat-chart');
+  if(!canvas) return;
+  const ctx=canvas.getContext('2d');
+  const dpr=window.devicePixelRatio||1;
+  const rect = canvas.getBoundingClientRect();
+  let width = rect.width || canvas.parentElement.getBoundingClientRect().width || 600;
+  
+  canvas.width = width * dpr;
+  canvas.height = 260 * dpr;
+  ctx.scale(dpr, dpr);
+  
+  const W = width, H = 260;
+  const padL=50, padR=20, padT=20, padB=30;
+  const chartW=W-padL-padR, chartH=H-padT-padB;
+  
+  const maxRev=Math.max(...months.map(m=>m.revenue), 1);
+  const minProfit=Math.min(...months.map(m=>m.profit), 0);
+  const maxVal=Math.max(maxRev, Math.abs(minProfit), 1);
+  
+  const x=i=>padL+(i/(months.length-1))*chartW;
+  const y=v=>padT+chartH-((v-minProfit)/(maxVal-minProfit))*chartH;
+
+  ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){
+    const yy=padT+(i/4)*chartH;
+    ctx.beginPath(); ctx.moveTo(padL,yy); ctx.lineTo(W-padR,yy); ctx.stroke();
+  }
+
+  const y0=y(0);
+  ctx.strokeStyle='rgba(255,255,255,0.2)';
+  ctx.beginPath(); ctx.moveTo(padL,y0); ctx.lineTo(W-padR,y0); ctx.stroke();
+
+  const grad=ctx.createLinearGradient(0,padT,0,padT+chartH);
+  grad.addColorStop(0,'rgba(6,182,212,0.35)');
+  grad.addColorStop(1,'rgba(6,182,212,0)');
+  ctx.beginPath();
+  ctx.moveTo(x(0),y(months[0].revenue));
+  months.forEach((m,i)=>ctx.lineTo(x(i),y(m.revenue)));
+  ctx.lineTo(x(months.length-1),y0);
+  ctx.lineTo(x(0),y0);
+  ctx.closePath();
+  ctx.fillStyle=grad;
+  ctx.fill();
+  
+  ctx.beginPath();
+  ctx.moveTo(x(0),y(months[0].revenue));
+  months.forEach((m,i)=>ctx.lineTo(x(i),y(m.revenue)));
+  ctx.strokeStyle='#06b6d4';
+  ctx.lineWidth=2.5;
+  ctx.stroke();
+
+  ctx.beginPath();
+  ctx.moveTo(x(0),y(months[0].profit));
+  months.forEach((m,i)=>ctx.lineTo(x(i),y(m.profit)));
+  ctx.strokeStyle='#22c55e';
+  ctx.lineWidth=2.5;
+  ctx.setLineDash([6,4]);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  months.forEach((m,i)=>{
+    ctx.beginPath();
+    ctx.arc(x(i),y(m.revenue),2.5,0,Math.PI*2);
+    ctx.fillStyle='#06b6d4';
+    ctx.fill();
+  });
+
+  ctx.fillStyle='rgba(255,255,255,0.4)';
+  ctx.font='11px Inter';
+  ctx.textAlign='center';
+  months.forEach((m,i)=>{
+    if(i%1===0||m.m%2===0) ctx.fillText(m.m,x(i),H-8);
+  });
+}
+
+async function callStrategyLLM(d){
+  const endpoint=Assistant.provider==='deepseek'?'https://api.deepseek.com/chat/completions':'https://api.openai.com/v1/chat/completions';
+  const model=Assistant.provider==='deepseek'?'deepseek-chat':'gpt-4o-mini';
+  const prompt=`Ты — опытный бизнес-аналитик. Дай краткий (5–7 предложений) комментарий к стратегии.
+Ниша: ${d.niche}. Продукт: ${d.product}. Бюджет: ${d.budget} ₽. Цель: ${d.goal}.
+Прогноз: выручка за 12 мес ${fmt(d.yearRevenue)} ₽, прибыль ${fmt(d.yearProfit)} ₽, ROMI ${d.romi}%, точка безубыточности ${d.beMonth} мес, CAC ${fmt(d.cac)} ₽, LTV ${fmt(d.ltv)} ₽, LTV/CAC ${d.ltvCac.toFixed(1)}x.
+Дай 3 конкретные рекомендации: что делать в первые 30 дней, какой канал приоритетный, какой главный риск и как его снизить. Без воды.`;
+  const controller=new AbortController();
+  const t=setTimeout(()=>controller.abort(),15000);
+  try{
+    const res=await fetch(endpoint,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':`Bearer ${Assistant.apiKey}`},
+      body:JSON.stringify({
+        model,
+        messages:[
+          {role:'system',content:'Ты — краткий и конкретный бизнес-аналитик. Отвечай на русском.'},
+          {role:'user',content:prompt}
+        ],
+        temperature:0.5
+      }),
+      signal:controller.signal
+    });
+    clearTimeout(t);
+    if(!res.ok)throw new Error('API');
+    const data=await res.json();
+    return data.choices[0].message.content;
+  }catch(e){clearTimeout(t);throw e;}
+}
+
+function discussStrategy(){
+  if(!lastStrategy)return;
+  chatPanel.classList.add('open');
+  setTimeout(()=>{
+    const q=`У меня бизнес в нише «${lastStrategy.niche}», продукт: ${lastStrategy.product}, бюджет ${fmt(lastStrategy.budget)} ₽, цель: ${lastStrategy.goal}. Что посоветуешь?`;
+    sendMessage(q);
+  },300);
+}
+
+function downloadReport(){
+  if(!lastStrategy)return;
+  const d=lastStrategy;
+  const canvas=document.getElementById('strat-chart');
+  const img=canvas.toDataURL('image/png');
+  const swot=document.getElementById('swot-grid').innerHTML;
+  const econ=document.getElementById('econ-table').outerHTML;
+  const road=document.getElementById('roadmap-grid').innerHTML;
+  const risks=document.getElementById('risks-list').innerHTML;
+  const wins=document.getElementById('wins-list').innerHTML;
+  const advisor=document.getElementById('advisor-text').innerHTML;
+  const html=`<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>Стратегия: ${d.product}</title>
+  <style>body{font-family:Arial,Helvetica,sans-serif;background:#0d0d17;color:#eee;padding:40px;max-width:900px;margin:auto}h1{color:#7c3aed}h2{color:#06b6d4;margin-top:30px}table{width:100%;border-collapse:collapse;margin:15px 0}td,th{padding:10px;border-bottom:1px solid #333;text-align:left}th{background:#1a1a2e;color:#06b6d4}img{max-width:100%;border:1px solid #333;border-radius:10px}.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0}.kpi{background:#141422;padding:14px;border-radius:10px;border:1px solid #222}.kpi b{display:block;color:#06b6d4;font-size:22px}.swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.swot{background:#141422;padding:14px;border-radius:10px;border-left:4px solid #7c3aed}.swot ul{padding-left:18px}.roadmap-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.road{background:#141422;padding:14px;border-radius:10px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}.list-card{background:#141422;padding:14px;border-radius:10px}.list-card ul{padding-left:18px}</style>
+  </head><body>
+  <h1>Стратегия бизнеса</h1>
+  <p><b>Ниша:</b> ${d.niche} · <b>Продукт:</b> ${d.product}<br><b>Бюджет:</b> ${fmt(d.budget)} ₽ · <b>Цель:</b> ${d.goal}</p>
+  <div class="kpi-grid">
+    <div class="kpi">Выручка 12 мес<b>${fmt(d.yearRevenue)} ₽</b></div>
+    <div class="kpi">Прибыль 12 мес<b>${fmt(d.yearProfit)} ₽</b></div>
+    <div class="kpi">ROMI<b>${d.romi}%</b></div>
+    <div class="kpi">LTV/CAC<b>${d.ltvCac.toFixed(1)}x</b></div>
+  </div>
+  <h2>Прогноз выручки и прибыли</h2>
+  <img src="${img}" alt="График">
+  <h2>SWOT</h2><div class="swot-grid">${swot}</div>
+  <h2>Юнит-экономика</h2>${econ}
+  <h2>Дорожная карта 90 дней</h2><div class="roadmap-grid">${road}</div>
+  <h2>Риски и быстрые победы</h2><div class="two-col"><div class="list-card"><h3>Риски</h3><ul>${risks}</ul></div><div class="list-card"><h3>Быстрые победы</h3><ul>${wins}</ul></div></div>
+  <h2>Вывод аналитика</h2><p>${advisor}</p>
+  <p style="color:#666;margin-top:40px;font-size:12px">Сгенерировано AI-Elite Hub</p>
+  </body></html>`;
+  const blob=new Blob([html],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download=`strategy-${Date.now()}.html`;
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+}
+
+// ===== СЧЕТЧИКИ =====
+function animateValue(id,start,end,duration){const o=document.getElementById(id);let s=null;const step=ts=>{if(!s)s=ts;const p=Math.min((ts-s)/duration,1);o.innerHTML=Math.floor(p*(end-start)+start).toLocaleString('ru-RU');if(p<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+setTimeout(()=>{animateValue("stat-tools",0,15000,2000);animateValue("stat-businesses",0,500,2000);animateValue("stat-cases",0,500,2000);animateValue("stat-anims",0,1000,2000);},500);
+
+// ===== ФОН =====
+const canvasBg=document.getElementById('bg-canvas'),ctxBg=canvasBg.getContext('2d');let particles=[];
+function resizeBg(){canvasBg.width=innerWidth;canvasBg.height=innerHeight;}addEventListener('resize',resizeBg);resizeBg();
+class Particle{constructor(){this.x=Math.random()*canvasBg.width;this.y=Math.random()*canvasBg.height;this.vx=(Math.random()-.5)*.4;this.vy=(Math.random()-.5)*.4;this.s=Math.random()*2+1;this.a=Math.random()*.4+.1;}update(){this.x+=this.vx;this.y+=this.vy;if(this.x<0||this.x>canvasBg.width)this.vx*=-1;if(this.y<0||this.y>canvasBg.height)this.vy*=-1;}draw(){ctxBg.beginPath();ctxBg.arc(this.x,this.y,this.s,0,Math.PI*2);ctxBg.fillStyle=`rgba(124,58,237,${this.a})`;ctxBg.fill();}}
+for(let i=0;i<120;i++)particles.push(new Particle());
+function bgLoop(){ctxBg.clearRect(0,0,canvasBg.width,canvasBg.height);particles.forEach(p=>{p.update();p.draw();});requestAnimationFrame(bgLoop);}bgLoop();
+
+// ===== ПОИСК =====
+function escapeHtml(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function tokenize(q){return q.split(/\s+/).filter(t=>t.length>2);}
+function scoreText(text,tokens,q){let score=0;tokens.forEach(t=>{if(text.includes(t))score+=1;});if(q&&text.includes(q))score+=3;return score;}
+function searchTools(query,limit=5){const q=(query||'').toLowerCase().trim();if(!q)return[];const tokens=tokenize(q);const results=[];let count=0;for(const tool of generateAllTools()){if(++count>15000)break;const text=(tool.title+' '+tool.desc).toLowerCase();const score=scoreText(text,tokens,q);if(score>0)results.push({tool,score});}results.sort((a,b)=>b.score-a.score);return results.slice(0,limit).map(r=>r.tool);}
+function searchCases(query,limit=5){const q=(query||'').toLowerCase().trim();if(!q)return[];const tokens=tokenize(q);const results=[];for(const c of casesData){const score=scoreText((c.title+' '+c.desc).toLowerCase(),tokens,q);if(score>0)results.push({c,score});}results.sort((a,b)=>b.score-a.score);return results.slice(0,limit).map(r=>r.c);}
+function searchBusinesses(query,limit=5){const q=(query||'').toLowerCase().trim();if(!q)return[];const tokens=tokenize(q);const results=[];for(const b of generateAllBusinesses()){const score=scoreText((b.title+' '+b.desc).toLowerCase(),tokens,q);if(score>0)results.push({b,score});}results.sort((a,b)=>b.score-a.score);return results.slice(0,limit).map(r=>r.b);}
+
+// ===== ПОМОЩНИК =====
+const Assistant={history:[],apiKey:storage.get('aihub_api_key')||'',provider:storage.get('aihub_api_provider')||'deepseek',
+async respond(userText){this.history.push({role:'user',content:userText});if(this.apiKey){try{const text=await this.callLLM(userText);this.history.push({role:'assistant',content:text});return{text};}catch(e){console.warn('LLM fallback',e);}}const reply=this.ruleBased(userText);this.history.push({role:'assistant',content:reply.text});return reply;},
+ruleBased(text){
+  const t=text.toLowerCase().trim();
+  if(/^(привет|здравств|хай|hello|hi|добрый)/.test(t))return{text:"Привет! Я AI-Помощник хаба. Знаю 15 000 инструментов, 500 кейсов, 500 бизнесов и умею строить стратегию бизнеса. Спросите: «Бизнес на онлайн-образовании» или «Построй стратегию для кофейни».",suggestions:["📊 AI-Аналитика","Бизнес на образовании","Написать текст","Что ты умеешь?"]};
+  if(/что ты умеешь|помощь|help|возможности/.test(t))return{text:"Я умею:\n• Подбирать AI-инструменты под задачу\n• Находить кейсы и бизнес-модели под ключ\n• Строить стратегию бизнеса с прогнозом и SWOT (раздел «AI-Аналитика»)\n• Рассказывать про анимации и разделы сайта\n• Подсказывать, как купить доступ",suggestions:["📊 AI-Аналитика","Бизнес под ключ","Написать статью","Купить доступ"]};
+  if(/как дела|как ты|что делаешь/.test(t))return{text:"У меня всё отлично! Анализирую базу и готов строить стратегии. Что вас интересует?"};
+  if(/спасибо|благодар/.test(t))return{text:"Всегда пожалуйста! Если нужно что-то ещё — я здесь."};
+  if(/купить|цена|стоимость|оплат|buy|price/.test(t))return{text:"Полный доступ ко всем инструментам, кейсам, бизнесам и AI-Аналитику можно приобрести на Digiseller. Нажмите кнопку «Купить доступ» вверху сайта. Файл выдаётся автоматически после оплаты."};
+  if(/анимац|animation/.test(t))return{text:"В разделе «Лаборатория 1000 Анимаций» собраны CSS-анимации. Прокрутите страницу до блока с сеткой."};
+  if(/аналитик|стратег|аналитика|стратегия|swot|юнит-эконом|прогноз|спрогнозируй/.test(t))return{text:"Для полной стратегии бизнеса (KPI, прогноз 12 месяцев, SWOT, юнит-экономика, план на 90 дней) перейдите в раздел «📊 AI-Аналитика». Заполните 4 поля — и получите готовый отчёт, который можно скачать.",suggestions:["📊 AI-Аналитика"]};
+  if(/бизнес|под ключ|стартап|заработ|монетизац|ниш|идея для бизнеса|открыть дело/.test(t)){const bs=searchBusinesses(text,4);if(bs.length)return{text:`Вот ${bs.length} готовых бизнес-моделей под ключ:`,items:bs.map(b=>({type:'business',data:b}))};}
+  if(/кейс|пример|case/.test(t)){const cs=searchCases(text,3);if(cs.length)return{text:`Нашёл ${cs.length} подходящих кейсов:`,items:cs.map(c=>({type:'case',data:c}))};}
+  const tools=searchTools(text,4);if(tools.length)return{text:`Вот что я нашёл по вашему запросу (${tools.length}):`,items:tools.map(t=>({type:'tool',data:t}))};
+  const biz=searchBusinesses(text,3);if(biz.length)return{text:`Возможно, вам подойдут эти бизнес-модели:`,items:biz.map(b=>({type:'business',data:b}))};
+  return{text:"Я не нашёл точного совпадения. Попробуйте: «Построй стратегию», «Бизнес на образовании», «Кейс для IT», «Написать текст».",suggestions:["📊 AI-Аналитика","Бизнес на образовании","Кейс для IT","Написать текст"]};
+},
+async callLLM(userText){
+  const topTools=searchTools(userText,4);const topCases=searchCases(userText,2);const topBiz=searchBusinesses(userText,3);
+  const context=["Ты — AI-Помощник сайта AI-Elite Hub. Знаешь инструменты, кейсы, бизнесы и умеешь строить стратегии.","Инструменты: "+topTools.map(t=>t.title).join('; '),"Кейсы: "+topCases.map(c=>c.title).join('; '),"Бизнесы: "+topBiz.map(b=>b.title).join('; '),"История:",...this.history.slice(-6).map(m=>`${m.role}: ${m.content}`),`user: ${userText}`].join('\n');
+  const endpoint=this.provider==='deepseek'?'https://api.deepseek.com/chat/completions':'https://api.openai.com/v1/chat/completions';
+  const model=this.provider==='deepseek'?'deepseek-chat':'gpt-4o-mini';
+  const controller=new AbortController();const timeoutId=setTimeout(()=>controller.abort(),12000);
+  try{const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','Authorization':`Bearer ${this.apiKey}`},body:JSON.stringify({model,messages:[{role:'system',content:'Ты — встроенный AI-ассистент сайта AI-Elite Hub. Помогаешь находить инструменты, кейсы, бизнесы и строишь стратегии. Кратко, дружелюбно, на русском.'},{role:'user',content:context}],temperature:0.5}),signal:controller.signal});clearTimeout(timeoutId);if(!res.ok)throw new Error('API');const data=await res.json();return data.choices[0].message.content;}catch(e){clearTimeout(timeoutId);throw e;}
+}};
+
+// ===== UI ЧАТА =====
+const chatToggle=document.getElementById('chat-toggle'),chatPanel=document.getElementById('chat-panel');
+const chatMessages=document.getElementById('chat-messages'),chatInput=document.getElementById('chat-input'),chatSend=document.getElementById('chat-send');
+let lastReplyItems=[];
+chatToggle.addEventListener('click',()=>chatPanel.classList.toggle('open'));
+document.getElementById('chat-close').addEventListener('click',()=>chatPanel.classList.remove('open'));
+document.getElementById('chat-settings').addEventListener('click',openApiModal);
+function addMessage(role,html){const div=document.createElement('div');div.className='msg '+role;div.innerHTML=html;chatMessages.appendChild(div);chatMessages.scrollTop=chatMessages.scrollHeight;return div;}
+function typeLabel(type){return type==='tool'?'Инструмент':type==='case'?'Кейс':'Бизнес';}
+function renderReply(reply){
+  lastReplyItems=reply.items||[];
+  let html=`<div class="msg-text">${escapeHtml(reply.text).replace(/\n/g,'<br>')}</div>`;
+  if(reply.items&&reply.items.length){html+='<div class="msg-items">';reply.items.forEach((it,idx)=>{html+=`<button class="msg-item" data-idx="${idx}"><span class="msg-item-tag">${typeLabel(it.type)}</span><span class="msg-item-title">${escapeHtml(it.data.title)}</span></button>`;});html+='</div>';}
+  if(reply.suggestions){html+='<div class="msg-suggestions">';reply.suggestions.forEach(s=>{html+=`<button class="suggestion-btn" data-sugg="${escapeHtml(s)}">${escapeHtml(s)}</button>`;});html+='</div>';}
+  const div=document.createElement('div');div.className='msg assistant';div.innerHTML=html;chatMessages.appendChild(div);
+  div.querySelectorAll('.msg-item').forEach(btn=>{btn.addEventListener('click',()=>{const it=lastReplyItems[parseInt(btn.dataset.idx)];if(it)openModal(it.data);});});
+  div.querySelectorAll('.suggestion-btn').forEach(btn=>{btn.addEventListener('click',()=>sendSuggestion(btn.dataset.sugg));});
+  chatMessages.scrollTop=chatMessages.scrollHeight;
+}
+async function sendMessage(text){
+  if(!text.trim())return;
+  addMessage('user',escapeHtml(text));chatInput.value='';
+  const typing=addMessage('assistant typing','печатает…');
+  try{const reply=await Assistant.respond(text);typing.remove();renderReply(reply);}catch(e){typing.remove();renderReply({text:'Ошибка. Попробуйте ещё раз.'});console.error(e);}
+}
+function sendSuggestion(text){
+  if(text==='📊 AI-Аналитика'){chatPanel.classList.remove('open');document.getElementById('strategy').scrollIntoView({behavior:'smooth'});return;}
+  sendMessage(text);
+}
+chatSend.addEventListener('click',()=>sendMessage(chatInput.value));
+chatInput.addEventListener('keydown',e=>{if(e.key==='Enter')sendMessage(chatInput.value);});
+setTimeout(()=>{renderReply({text:"Привет! Я AI-Помощник. Умею находить инструменты, кейсы, бизнесы и строить стратегию. Спросите: «Построй стратегию» или «Бизнес на образовании».",suggestions:["📊 AI-Аналитика","Бизнес на образовании","Написать текст","Что ты умеешь?"]});},800);
+
+// ===== API =====
+const apiModal=document.getElementById('api-modal');
+function openApiModal(){document.getElementById('api-provider').value=Assistant.provider;document.getElementById('api-key-input').value=Assistant.apiKey;apiModal.classList.add('active');}
+function closeApiModal(){apiModal.classList.remove('active');}
+function saveApiSettings(){
+  const provider=document.getElementById('api-provider').value;
+  const key=document.getElementById('api-key-input').value.trim();
+  if(!key){alert('Введите ключ или нажмите «Удалить ключ».');return;}
+  Assistant.apiKey=key;Assistant.provider=provider;
+  storage.set('aihub_api_key',key);storage.set('aihub_api_provider',provider);
+  closeApiModal();renderReply({text:"✅ Настройки сохранены. Теперь чат, тесты в карточках и AI-комментарий к стратегии будут работать через реальную нейросеть."});
+}
+function clearApiSettings(){
+  Assistant.apiKey='';Assistant.provider='deepseek';
+  storage.remove('aihub_api_key');storage.remove('aihub_api_provider');
+  document.getElementById('api-key-input').value='';closeApiModal();
+  renderReply({text:"Ключ удалён. Я снова работаю в офлайн-режиме."});
+}
+</script>
+</body>
+</html>
